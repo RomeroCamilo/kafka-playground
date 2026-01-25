@@ -1,15 +1,22 @@
 package com.example.kafka_demo.controller;
 
-import com.example.kafka_demo.model.Message;
-import com.example.kafka_demo.service.KafkaProducerService;
-import com.example.kafka_demo.service.MessageStore;
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-import java.util.UUID;
+import com.example.kafka_demo.model.Message;
+import com.example.kafka_demo.repository.MessageRepository;
+import com.example.kafka_demo.service.KafkaProducerService;
+import com.example.kafka_demo.service.MessageStore;
 
 @RestController
 @RequestMapping("/api/messages")
@@ -20,6 +27,9 @@ public class MessageController {
 
     @Autowired
     private MessageStore messageStore;
+
+    @Autowired
+    private MessageRepository messageRepository;
 
     @PostMapping("/publish")
     public ResponseEntity<String> publishMessage(@RequestBody Message message) {
@@ -34,6 +44,13 @@ public class MessageController {
         }
 
         producerService.sendMessage(message);
+        try {
+            Message saved = messageRepository.save(message);
+            System.out.println("MongoDB save result: " + saved);
+        } catch (Exception e) {
+            System.out.println("MongoDB save FAILED: " + e.getMessage());
+            e.printStackTrace();
+        }
         return new ResponseEntity<>("Message published successfully: " + message.getId(), 
             HttpStatus.OK);
     }
