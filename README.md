@@ -99,3 +99,27 @@ curl http://localhost:8080/api/messages/consumed
 
 # 4. Clear messages
 curl -X DELETE http://localhost:8080/api/messages/consumed
+
+
+
+
+# How security works:
+1. Request arrives with header: "Authorization: Basic YWRtaW46YWRtaW4xMjM="
+
+2. .httpBasic(withDefaults()) intercepts it
+
+3. Spring decodes Base64 → "admin:admin123"
+
+4. Spring calls: userDetailsService.loadUserByUsername("admin")
+   ↑ THIS IS WHEN IT'S USED
+
+5. Spring compares:
+   - Provided password: "admin123"
+   - Stored password: BCrypt hash from UserDetails
+
+6. If match → SecurityContext is populated, request continues
+   If no match → 401 Unauthorized
+
+
+
+
